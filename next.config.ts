@@ -4,7 +4,11 @@ import type { NextConfig } from "next";
  * The browser talks only to this Next.js origin. `/api/*` is proxied to the FastAPI backend, so the
  * session cookie is first-party (HTTP-only, SameSite) and the backend URL never reaches the browser.
  */
-const BACKEND_URL = (process.env.BACKEND_URL || "http://localhost:8000").replace(/\/$/, "");
+// BACKEND_URL (set in Render or .env.local) wins; otherwise production builds use the Render backend
+// and `npm run dev` uses the local one.
+const DEFAULT_BACKEND =
+  process.env.NODE_ENV === "production" ? "https://nanded-ai-backend.onrender.com" : "http://localhost:8000";
+const BACKEND_URL = (process.env.BACKEND_URL || DEFAULT_BACKEND).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   async rewrites() {
