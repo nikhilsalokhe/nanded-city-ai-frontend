@@ -59,7 +59,7 @@ export function Welcome({
         transition={{ delay: 0.05, duration: 0.35 }}
         className="mt-5 text-center text-[26px] font-semibold tracking-tight text-ink sm:text-[30px]"
       >
-        {greetingFor(t)}, <span className="text-navy">{customerName}</span>
+        {greetingFor(t)}, <span className="text-brand-ink">{customerName}</span>
       </motion.h1>
       <motion.p
         initial={{ opacity: 0, y: 8 }}
@@ -86,9 +86,9 @@ export function Welcome({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.12 + i * 0.03, duration: 0.3 }}
-                className="group flex items-start gap-3 rounded-xl border border-line bg-white p-3.5 text-left shadow-[0_1px_2px_rgb(28_41_64/0.04)] transition hover:-translate-y-0.5 hover:border-navy/20 hover:shadow-[0_10px_24px_-14px_rgb(28_41_64/0.3)] disabled:pointer-events-none disabled:opacity-60"
+                className="group flex items-start gap-3 rounded-xl border border-line bg-white p-3.5 text-left shadow-[0_1px_2px_rgb(28_41_64/0.04)] transition hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-[0_10px_24px_-14px_rgb(28_41_64/0.3)] disabled:pointer-events-none disabled:opacity-60"
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-navy/[0.06] text-navy transition group-hover:bg-navy group-hover:text-white">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand/[0.06] text-brand-ink transition group-hover:bg-brand group-hover:text-ink">
                   <Icon className="size-4" />
                 </span>
                 <span className="flex-1 pt-1 text-[13.5px] font-medium leading-snug text-ink">{s.label[lang]}</span>

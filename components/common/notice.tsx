@@ -10,10 +10,10 @@ export function Notice({ text, tone = "info" }: { text: string; tone?: "info" | 
         "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-[13px] leading-relaxed",
         tone === "warning"
           ? "border-warning/25 bg-warning/[0.06] text-[#8a5f1c]"
-          : "border-navy/10 bg-navy/[0.035] text-ink/80",
+          : "border-brand/10 bg-brand/[0.035] text-ink/80",
       )}
     >
-      <Icon className={cn("mt-0.5 size-4 shrink-0", tone === "warning" ? "text-warning" : "text-navy/60")} />
+      <Icon className={cn("mt-0.5 size-4 shrink-0", tone === "warning" ? "text-warning" : "text-brand-ink/60")} />
       <span>{text}</span>
     </div>
   );

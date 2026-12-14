@@ -27,7 +27,7 @@ export function CardShell({
     >
       <div className="flex items-center justify-between gap-3 border-b border-line bg-gradient-to-b from-white to-page/60 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-7 place-items-center rounded-lg bg-navy/[0.07] text-navy">
+          <span className="grid size-7 place-items-center rounded-lg bg-brand/[0.07] text-brand-ink">
             <Icon className="size-[15px]" />
           </span>
           <span className="text-[13.5px] font-semibold text-ink">{title}</span>

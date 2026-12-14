@@ -12,7 +12,7 @@ function ReceiptRow({ r, t, highlight = false }: { r: Receipt; t: Dict; highligh
   const meta = [r.payment_mode, r.bank_name].filter(Boolean).join(" · ");
   return (
     <div className={cn("flex items-start gap-3 px-4 py-3", highlight && "bg-gold/[0.04]")}>
-      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-page text-navy">
+      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-page text-brand-ink">
         <ReceiptText className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
@@ -41,7 +41,7 @@ function SummaryStrip({ summary, t }: { summary: ReceiptSummary; t: Dict }) {
       </div>
       <div className="bg-white px-4 py-3">
         <div className="text-[11px] font-medium uppercase tracking-wide text-subtle">{t.receiptTotal}</div>
-        <div className="tabular mt-1 text-[18px] font-semibold text-navy">{summary.total_display}</div>
+        <div className="tabular mt-1 text-[18px] font-semibold text-brand-ink">{summary.total_display}</div>
       </div>
     </div>
   );
@@ -75,7 +75,7 @@ export function ReceiptListCard({
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="flex w-full items-center justify-center gap-1.5 border-t border-line py-2.5 text-[12.5px] font-medium text-navy hover:bg-page"
+          className="flex w-full items-center justify-center gap-1.5 border-t border-line py-2.5 text-[12.5px] font-medium text-brand-ink hover:bg-page"
         >
           {expanded ? t.showLess : `${t.showAll} (${receipts.length})`}
           <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />
@@ -87,7 +87,7 @@ export function ReceiptListCard({
 
 export function LatestReceiptCard({ receipt, t }: { receipt: Receipt; t: Dict }) {
   return (
-    <CardShell icon={ReceiptText} title={t.latestReceipt}>
+    <CardShell icon={ReceiptText} title={receipt.is_latest === false ? t.receiptTitle : t.latestReceipt}>
       <ReceiptRow r={receipt} t={t} />
     </CardShell>
   );

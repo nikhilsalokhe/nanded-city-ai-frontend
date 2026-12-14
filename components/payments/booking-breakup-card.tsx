@@ -24,7 +24,7 @@ export function BookingBreakupCard({ data, t }: { data: BookingBreakup; t: Dict 
         <div className="flex flex-col gap-1">
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-[13px] font-semibold text-ink">{t.componentsTotal}</span>
-            <span className="tabular text-[16px] font-semibold text-navy">{data.total_display}</span>
+            <span className="tabular text-[16px] font-semibold text-brand-ink">{data.total_display}</span>
           </div>
           <p className="text-[12px] text-subtle">{t.componentsNote}</p>
         </div>
@@ -55,7 +55,7 @@ export function BookingBreakupCard({ data, t }: { data: BookingBreakup; t: Dict 
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="flex w-full items-center justify-center gap-1.5 border-t border-line py-2.5 text-[12.5px] font-medium text-navy transition-colors hover:bg-page"
+          className="flex w-full items-center justify-center gap-1.5 border-t border-line py-2.5 text-[12.5px] font-medium text-brand-ink transition-colors hover:bg-page"
         >
           {expanded ? t.showLess : `${t.showAll} (${data.items.length})`}
           <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />

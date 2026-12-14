@@ -47,6 +47,7 @@ export interface PaymentSchedule {
 }
 
 export interface Receipt {
+  is_latest?: boolean;
   receipt_number: string | null;
   receipt_date: string | null;
   payment_mode: string | null;
@@ -83,6 +84,8 @@ export interface DownloadItem {
   description: string | null;
   url: string;
   filename: string;
+  demonstration_copy?: boolean;
+  sample?: boolean;
 }
 
 export type ChatBlock =
@@ -97,6 +100,19 @@ export type ChatBlock =
   | { type: "notice"; data: { tone: "info" | "warning"; text: string } }
   | { type: "suggestions"; data: Record<string, never> };
 
+export interface StoredMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  created_at: string | null;
+  edited_at: string | null;
+  language: LanguageCode | null;
+  romanized?: boolean;
+  source?: ChatSource | null;
+  intent?: string | null;
+  blocks: ChatBlock[];
+}
+
 export interface ChatApiResponse {
   answer: string;
   source: ChatSource;
@@ -104,6 +120,21 @@ export interface ChatApiResponse {
   romanized: boolean;
   intent: string;
   blocks: ChatBlock[];
+  conversation_id: string;
+  user_message: StoredMessage;
+  assistant_message: StoredMessage;
+}
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  created_at: string | null;
+  updated_at: string | null;
+  message_count: number;
+}
+
+export interface ConversationDetail extends ConversationSummary {
+  messages: StoredMessage[];
 }
 
 export interface ChatMessage {
@@ -117,10 +148,14 @@ export interface ChatMessage {
   blocks?: ChatBlock[];
   error?: boolean;
   retryOf?: string;
+  editedAt?: number | null;
+  /** id stored on the server (user messages can be edited once saved) */
+  serverId?: string;
+  pending?: boolean;
 }
 
-export interface DemoSummary {
-  customer: CustomerDetails;
+export interface CustomerProfile {
+  customer: CustomerDetails & { floor_name?: string | null };
   receipt_count: number;
   payment_schedule_count: number;
   demand_count: number;
@@ -134,4 +169,45 @@ export interface HealthStatus {
   project: string;
   llm_configured: boolean;
   model: string;
+  demo_mode?: boolean;
+  mongodb?: { connected: boolean; database: string; customer_records?: number };
+}
+
+export interface PropertySelection {
+  project: string;
+  building: string;
+  floor: string;
+  unit: string;
+}
+
+export interface OtpSent {
+  status: "otp_sent";
+  masked_mobile: string;
+  masked_email: string;
+  property: PropertySelection;
+  resend_in: number;
+  otp_length: number;
+  demo_mode: boolean;
+  demo_notice?: string;
+  demo_otp?: string;
+}
+
+export interface NeedsVerification {
+  status: "needs_verification";
+  field: "mobile_last4";
+  message: string;
+}
+
+export type VerifyPropertyResult = OtpSent | NeedsVerification;
+
+export interface AuthMe {
+  customer: {
+    customer_name: string;
+    project_name: string;
+    building_name: string;
+    floor_name: string;
+    unit_name: string;
+    masked_mobile: string;
+  };
+  demo_mode: boolean;
 }

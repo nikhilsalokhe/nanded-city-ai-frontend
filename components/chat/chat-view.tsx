@@ -4,12 +4,26 @@ import { AnimatePresence } from "framer-motion";
 import { useEffect, useRef } from "react";
 
 import { Composer } from "@/components/chat/composer";
-import { MessageBubble, TypingIndicator } from "@/components/chat/message-bubble";
+import { MessageBubble, TypingIndicator, type SpeechControls } from "@/components/chat/message-bubble";
 import { Welcome } from "@/components/chat/welcome";
 import type { ChatController } from "@/hooks/use-chat";
 import { DICTS } from "@/lib/i18n";
 
-export function ChatView({ chat, customerName }: { chat: ChatController; customerName: string }) {
+export function ChatView({
+  chat,
+  customerName,
+  speech,
+  voiceMode,
+  onVoiceModeChange,
+  onListeningChange,
+}: {
+  chat: ChatController;
+  customerName: string;
+  speech: SpeechControls;
+  voiceMode: boolean;
+  onVoiceModeChange: (on: boolean) => void;
+  onListeningChange: (listening: boolean) => void;
+}) {
   const t = DICTS[chat.uiLanguage];
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -28,7 +42,16 @@ export function ChatView({ chat, customerName }: { chat: ChatController; custome
             <Welcome t={t} lang={chat.uiLanguage} customerName={customerName} onAsk={ask} disabled={chat.loading} />
           ) : (
             chat.messages.map((m) => (
-              <MessageBubble key={m.id} message={m} uiLanguage={chat.uiLanguage} onAsk={ask} onRetry={chat.retry} />
+              <MessageBubble
+                key={m.id}
+                message={m}
+                uiLanguage={chat.uiLanguage}
+                onAsk={ask}
+                onRetry={chat.retry}
+                onEdit={chat.edit}
+                busy={chat.loading}
+                speech={speech}
+              />
             ))
           )}
           <AnimatePresence>{chat.loading && <TypingIndicator label={t.thinking} />}</AnimatePresence>
@@ -45,6 +68,9 @@ export function ChatView({ chat, customerName }: { chat: ChatController; custome
             maxLength={chat.maxLength}
             languageSetting={chat.languageSetting}
             conversationLanguage={chat.conversationLanguage}
+            voiceMode={voiceMode}
+            onVoiceModeChange={onVoiceModeChange}
+            onListeningChange={onListeningChange}
           />
           <p className="mt-2 text-center text-[11px] leading-snug text-subtle">{t.footer}</p>
         </div>

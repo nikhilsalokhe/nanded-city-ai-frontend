@@ -1,23 +1,44 @@
-import type { ChatApiResponse, DemoSummary, HealthStatus, LanguageCode, LanguageSetting } from "@/types/chat";
+import type {
+  AuthMe,
+  ChatApiResponse,
+  ConversationDetail,
+  ConversationSummary,
+  CustomerProfile,
+  HealthStatus,
+  LanguageCode,
+  LanguageSetting,
+  OtpSent,
+  PropertySelection,
+  VerifyPropertyResult,
+} from "@/types/chat";
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+/** Same-origin: Next.js proxies /api/* to the backend, so cookies are first-party. */
 const CHAT_TIMEOUT_MS = 35_000;
+
+export type ApiErrorKind = "network" | "timeout" | "rate_limit" | "validation" | "unauthorized" | "not_found" | "unavailable" | "server";
 
 export class ApiError extends Error {
   constructor(
-    public kind: "network" | "timeout" | "rate_limit" | "validation" | "server",
+    public kind: ApiErrorKind,
     message: string,
+    public status = 0,
   ) {
     super(message);
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 10_000): Promise<T> {
+/** Called when any request finds the session gone (401), so the app can return to the login page. */
+let onUnauthorized: (() => void) | null = null;
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
+async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 12_000, authRedirect = true): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, { ...init, signal: controller.signal });
+    response = await fetch(path, { ...init, credentials: "same-origin", signal: controller.signal });
   } catch (err) {
     if ((err as Error).name === "AbortError") throw new ApiError("timeout", "timeout");
     throw new ApiError("network", "network");
@@ -27,32 +48,91 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 10_0
   if (!response.ok) {
     let detail = "";
     try {
-      detail = (await response.json())?.detail ?? "";
+      const body = await response.json();
+      detail = typeof body?.detail === "string" ? body.detail : "";
     } catch {
       /* ignore */
     }
-    if (response.status === 429) throw new ApiError("rate_limit", detail);
-    if (response.status === 422) throw new ApiError("validation", typeof detail === "string" ? detail : "");
-    throw new ApiError("server", "server");
+    const s = response.status;
+    if (s === 401) {
+      if (authRedirect) onUnauthorized?.();
+      throw new ApiError("unauthorized", detail, s);
+    }
+    if (s === 429) throw new ApiError("rate_limit", detail, s);
+    if (s === 422) throw new ApiError("validation", detail, s);
+    if (s === 404) throw new ApiError("not_found", detail, s);
+    if (s === 503) throw new ApiError("unavailable", detail, s);
+    throw new ApiError("server", detail, s);
   }
+  if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
+
+const json = (method: string, body?: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+// --- auth ---------------------------------------------------------------------
+
+const q = (params: Record<string, string>) => new URLSearchParams(params).toString();
+
+export const getProjects = () => request<{ projects: string[] }>("/api/auth/projects", {}, 12_000, false);
+export const getBuildings = (project: string) =>
+  request<{ buildings: string[] }>(`/api/auth/buildings?${q({ project })}`, {}, 12_000, false);
+/** `floors` is empty for projects that record no floor (e.g. row houses); `has_units_without_floor`
+ * says some units of the building have no floor — those are listed with floor "". */
+export const getFloors = (project: string, building: string) =>
+  request<{ floors: string[]; floor_required: boolean; has_units_without_floor: boolean }>(
+    `/api/auth/floors?${q({ project, building })}`,
+    {},
+    12_000,
+    false,
+  );
+export const getUnits = (project: string, building: string, floor: string) =>
+  request<{ units: string[] }>(`/api/auth/units?${q({ project, building, floor })}`, {}, 12_000, false);
+
+export const verifyProperty = (body: PropertySelection & { mobile_last4?: string }) =>
+  request<VerifyPropertyResult>("/api/auth/verify-property", json("POST", body), 12_000, false);
+export const verifyOtp = (otp: string) =>
+  request<{ status: string; customer: AuthMe["customer"] }>("/api/auth/verify-otp", json("POST", { otp }), 12_000, false);
+export const resendOtp = () =>
+  request<Pick<OtpSent, "status" | "resend_in">>("/api/auth/resend-otp", json("POST"), 12_000, false);
+export const logout = () => request<{ status: string }>("/api/auth/logout", json("POST"), 12_000, false);
+export const getMe = () => request<AuthMe>("/api/auth/me");
+
+// --- customer data ------------------------------------------------------------
+
+export const getProfile = (lang: LanguageCode) => request<CustomerProfile>(`/api/customer/profile?lang=${lang}`);
+export const getHealth = () => request<HealthStatus>("/api/health", {}, 12_000, false);
+
+// --- chat & conversations -----------------------------------------------------
 
 export function sendChat(body: {
   message: string;
   language: LanguageSetting;
   previous_language?: LanguageCode | null;
-  history?: { role: "user" | "assistant"; content: string }[];
+  conversation_id?: string | null;
 }): Promise<ChatApiResponse> {
-  return request<ChatApiResponse>(
-    "/api/chat",
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
-    CHAT_TIMEOUT_MS,
-  );
+  return request<ChatApiResponse>("/api/chat", json("POST", body), CHAT_TIMEOUT_MS);
 }
 
-export const getDemoSummary = () => request<DemoSummary>("/api/demo-summary");
-export const getHealth = () => request<HealthStatus>("/api/health");
+export const listConversations = () => request<{ conversations: ConversationSummary[] }>("/api/conversations");
+export const createConversation = () => request<ConversationDetail>("/api/conversations", json("POST"));
+export const getConversation = (id: string) => request<ConversationDetail>(`/api/conversations/${encodeURIComponent(id)}`);
+export const deleteConversation = (id: string) =>
+  request<void>(`/api/conversations/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const editMessage = (
+  conversationId: string,
+  messageId: string,
+  body: { content: string; language: LanguageSetting; previous_language?: LanguageCode | null },
+) =>
+  request<ConversationDetail>(
+    `/api/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}`,
+    json("PATCH", body),
+    CHAT_TIMEOUT_MS,
+  );
 
-/** Absolute URL for a backend path such as a PDF download link returned in a chat block. */
-export const apiUrl = (path: string) => `${API_URL}${path.startsWith("/") ? path : `/${path}`}`;
+/** Download links from chat blocks are same-origin API paths. */
+export const apiUrl = (path: string) => (path.startsWith("/") ? path : `/${path}`);

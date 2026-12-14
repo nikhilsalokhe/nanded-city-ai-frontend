@@ -48,7 +48,7 @@ export function RichBlocks({
                     key={s.key}
                     type="button"
                     onClick={() => onAsk(s.label[lang])}
-                    className="rounded-full border border-line bg-white px-3 py-1.5 text-[12.5px] text-ink/80 shadow-xs transition hover:border-navy/25 hover:text-navy"
+                    className="rounded-full border border-line bg-white px-3 py-1.5 text-[12.5px] text-ink/80 shadow-xs transition hover:border-brand/25 hover:text-brand-ink"
                   >
                     {s.label[lang]}
                   </button>

@@ -26,7 +26,7 @@ function KindPill({ entry, t }: { entry: ScheduleEntry; t: Dict }) {
     <span
       className={cn(
         "inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide",
-        entry.kind === "installment" ? "bg-navy/[0.07] text-navy" : "bg-gold/10 text-[#8a6a35]",
+        entry.kind === "installment" ? "bg-brand/[0.07] text-brand-ink" : "bg-gold/10 text-[#8a6a35]",
       )}
     >
       {entry.kind === "installment" ? t.installment : t.charge}
@@ -127,7 +127,7 @@ export function PaymentScheduleCard({ data, t }: { data: PaymentSchedule; t: Dic
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="flex w-full items-center justify-center gap-1.5 border-t border-line py-2.5 text-[12.5px] font-medium text-navy hover:bg-page"
+          className="flex w-full items-center justify-center gap-1.5 border-t border-line py-2.5 text-[12.5px] font-medium text-brand-ink hover:bg-page"
         >
           {expanded ? t.showLess : `${t.showAll} (${data.entries.length})`}
           <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />

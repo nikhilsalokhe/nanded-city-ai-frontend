@@ -8,8 +8,10 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #1d3767;
-  --color-navy-dark: #142747;
+  /* Brand: #feb454. Text on it uses ink (8.2:1); brand-coloured text on white uses brand-ink (6.6:1). */
+  --color-brand: #feb454;
+  --color-brand-dark: #f5a23c;
+  --color-brand-ink: #8a4f00;
   --color-gold: #b68c4b;
   --color-page: #f7f9fc;
   --color-ink: #1c2940;
@@ -65,18 +67,18 @@
   --card-foreground: #1c2940;
   --popover: #ffffff;
   --popover-foreground: #1c2940;
-  --primary: #1d3767;
-  --primary-foreground: #ffffff;
+  --primary: #feb454;
+  --primary-foreground: #1c2940;
   --secondary: #eef2f8;
-  --secondary-foreground: #1d3767;
+  --secondary-foreground: #8a4f00;
   --muted: #f1f4f9;
   --muted-foreground: #8792a3;
   --accent: #eef2f8;
-  --accent-foreground: #1d3767;
+  --accent-foreground: #8a4f00;
   --destructive: #d65b5b;
   --border: #e9edf4;
   --input: #e2e7f0;
-  --ring: #1d3767;
+  --ring: #feb454;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -144,7 +146,7 @@
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: rgb(29 55 103 / 0.14);
+    background: rgb(254 180 84 / 0.35);
   }
 }
 
@@ -155,8 +157,8 @@
   }
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgb(29 55 103 / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(29 55 103 / 0.035) 1px, transparent 1px);
+      linear-gradient(to right, rgb(194 120 24 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(194 120 24 / 0.05) 1px, transparent 1px);
     background-size: 32px 32px;
     mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 40%, transparent 100%);
   }

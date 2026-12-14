@@ -26,9 +26,9 @@ export function LanguageSelector({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={label}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-medium text-ink shadow-xs outline-none transition hover:border-navy/25 focus-visible:ring-2 focus-visible:ring-navy/20"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-medium text-ink shadow-xs outline-none transition hover:border-brand/25 focus-visible:ring-2 focus-visible:ring-brand/20"
       >
-        <Globe className="size-3.5 text-navy" />
+        <Globe className="size-3.5 text-brand-ink" />
         {LANGUAGE_LABELS[value]}
         <ChevronDown className="size-3.5 text-subtle" />
       </DropdownMenuTrigger>
@@ -39,7 +39,7 @@ export function LanguageSelector({
               {LANGUAGE_LABELS[opt]}
               {opt === "auto" && <span className="ml-1.5 text-[11px] text-subtle">detect</span>}
             </span>
-            {value === opt && <Check className="size-3.5 text-navy" />}
+            {value === opt && <Check className="size-3.5 text-brand-ink" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

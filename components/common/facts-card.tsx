@@ -25,7 +25,7 @@ export function FactsCard({ data }: { data: FactsData }) {
             key={`${row.label}-${i}`}
             className={cn(
               "flex items-baseline justify-between gap-4 px-4 py-2.5",
-              row.emphasis && "bg-navy/[0.035]",
+              row.emphasis && "bg-brand/[0.035]",
               row.op === "=" && "border-t border-line",
             )}
           >
@@ -36,7 +36,7 @@ export function FactsCard({ data }: { data: FactsData }) {
             <dd
               className={cn(
                 "tabular shrink-0 text-right text-[13.5px] font-medium text-ink",
-                row.emphasis && "text-[15px] font-semibold text-navy",
+                row.emphasis && "text-[15px] font-semibold text-brand-ink",
               )}
             >
               {row.value}

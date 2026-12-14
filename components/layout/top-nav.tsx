@@ -3,7 +3,7 @@
 import { ChevronRight, Menu } from "lucide-react";
 
 import { LanguageSelector } from "@/components/layout/language-selector";
-import type { ServiceState } from "@/hooks/use-demo-status";
+import type { ServiceState } from "@/hooks/use-session";
 import type { Dict } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { HealthStatus, LanguageSetting } from "@/types/chat";
@@ -49,11 +49,13 @@ export function TopNav({
         <span className="truncate font-medium text-ink">{t.assistant}</span>
       </nav>
 
+      {health?.demo_mode !== false && (
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/30 bg-gold/[0.08] px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#8a6a35]">
         <span className="size-1.5 rounded-full bg-gold" />
         <span className="hidden min-[400px]:inline">{t.demoEnv}</span>
         <span className="min-[400px]:hidden">DEMO</span>
       </span>
+      )}
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <span
