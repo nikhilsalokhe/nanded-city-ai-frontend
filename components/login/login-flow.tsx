@@ -274,7 +274,7 @@ export function LoginFlow() {
         <LanguageSelector value={language} onChange={setLanguage} label={t.language} />
       </header>
 
-      <main className="relative z-10 flex flex-1 items-start justify-center px-4 pb-10 pt-4 sm:items-center sm:pt-0">
+      <main className="relative z-10 flex flex-1 items-center justify-center px-4 pb-16 pt-4 sm:pb-10 sm:pt-0">
         <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgb(28_41_64/0.04),0_24px_48px_-24px_rgb(28_41_64/0.3)] sm:p-8">
           <Stepper step={step} labels={[t.stepProperty, t.stepOtp]} />
 
