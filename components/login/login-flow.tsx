@@ -271,7 +271,7 @@ export function LoginFlow() {
       <div className="bg-grid pointer-events-none absolute inset-x-0 top-0 h-[420px]" aria-hidden />
       <header className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8">
         <Logo />
-        <LanguageSelector value={language} onChange={setLanguage} label={t.language} />
+        <LanguageSelector value={language} onChange={setLanguage} label={t.language} autoLabel={t.autoLanguage} autoHint={t.autoHint} />
       </header>
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 pb-16 pt-4 sm:pb-10 sm:pt-0">

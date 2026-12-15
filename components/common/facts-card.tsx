@@ -4,12 +4,30 @@ import { CardShell } from "@/components/common/card-shell";
 import { cn } from "@/lib/utils";
 import type { FactsData } from "@/types/chat";
 
+const STATUS_STYLE: Record<NonNullable<FactsData["status"]>, string> = {
+  verified: "border-success/25 bg-success/[0.07] text-success",
+  partial: "border-line bg-page text-ink/70",
+  unavailable: "border-error/25 bg-error/[0.06] text-error",
+};
+
 /** Compact card for a focused answer: a few label/value rows, optional calculation operators and a note. */
 export function FactsCard({ data }: { data: FactsData }) {
   return (
     <CardShell
       icon={Calculator}
       title={data.title}
+      meta={
+        data.status && data.status_label ? (
+          <span
+            className={cn(
+              "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
+              STATUS_STYLE[data.status],
+            )}
+          >
+            {data.status_label}
+          </span>
+        ) : undefined
+      }
       footer={
         data.note ? (
           <p className="flex items-start gap-2 text-[12px] leading-relaxed text-subtle">

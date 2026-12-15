@@ -73,6 +73,9 @@ export interface FactsData {
   title: string;
   rows: FactsRow[];
   note?: string | null;
+  /** Calculation status from the backend engine, with its label in the reply language. */
+  status?: "verified" | "partial" | "unavailable";
+  status_label?: string;
 }
 
 export interface DownloadItem {
@@ -111,6 +114,7 @@ export interface StoredMessage {
   source?: ChatSource | null;
   intent?: string | null;
   blocks: ChatBlock[];
+  feedback?: Feedback | null;
 }
 
 export interface ChatApiResponse {
@@ -137,6 +141,8 @@ export interface ConversationDetail extends ConversationSummary {
   messages: StoredMessage[];
 }
 
+export type Feedback = "helpful" | "unhelpful";
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -152,6 +158,8 @@ export interface ChatMessage {
   /** id stored on the server (user messages can be edited once saved) */
   serverId?: string;
   pending?: boolean;
+  /** the customer's verdict on an answer */
+  feedback?: Feedback | null;
 }
 
 export interface CustomerProfile {

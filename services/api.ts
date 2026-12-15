@@ -9,6 +9,7 @@ import type {
   LanguageSetting,
   OtpSent,
   PropertySelection,
+  StoredMessage,
   VerifyPropertyResult,
 } from "@/types/chat";
 
@@ -134,5 +135,71 @@ export const editMessage = (
     CHAT_TIMEOUT_MS,
   );
 
+/** "Helpful" / "Not helpful" on one answer. "Not helpful" sends the question for staff review. */
+export const sendFeedback = (conversationId: string, messageId: string, helpful: boolean) =>
+  request<StoredMessage>(
+    `/api/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/feedback`,
+    json("POST", { helpful }),
+  );
+
 /** Download links from chat blocks are same-origin API paths. */
 export const apiUrl = (path: string) => (path.startsWith("/") ? path : `/${path}`);
+
+// --- admin: question review ---------------------------------------------------------
+// Admin calls never redirect to the customer login: a 401 here means "show the admin sign-in".
+
+export type ReviewView = "review" | "frequent" | "disagreements" | "approved" | "rejected" | "all";
+
+export interface ReviewQuestion {
+  key: string;
+  pattern: string;
+  english: string | null;
+  count: number;
+  status: "new" | "needs_review" | "approved" | "rejected" | "ok";
+  first_seen: string | null;
+  last_seen: string | null;
+  languages: Record<string, number>;
+  signals: Record<string, number>;
+  model_intent: string | null;
+  rule_intent: string | null;
+  final_intent: string | null;
+  disagreements: number;
+  learned_hits: number;
+  approved_intent: string | null;
+  suggested_intent: string | null;
+}
+
+export interface IntentMapping {
+  id: string;
+  pattern: string;
+  english: string | null;
+  intent: string;
+  language: string | null;
+  source: string | null;
+  approved_at: string | null;
+}
+
+export interface ReviewStats {
+  questions: number;
+  patterns: number;
+  needs_review: number;
+  approved_mappings: number;
+  top_intents: { intent: string; count: number }[];
+}
+
+const admin = <T,>(path: string, init: RequestInit = {}) => request<T>(`/api/admin${path}`, init, 12_000, false);
+
+export const adminLogin = (key: string) => admin<void>("/login", json("POST", { key }));
+export const adminLogout = () => admin<void>("/logout", json("POST"));
+export const adminMe = () => admin<{ admin: boolean }>("/me");
+export const adminIntents = () => admin<{ intents: { name: string; description: string }[] }>("/intents");
+export const adminStats = () => admin<ReviewStats>("/stats");
+export const adminQuestions = (view: ReviewView, search = "") =>
+  admin<{ questions: ReviewQuestion[] }>(`/questions?${q({ view, search, limit: "200" })}`);
+export const adminApprove = (key: string, intent: string) =>
+  admin<ReviewQuestion>(`/questions/${encodeURIComponent(key)}/approve`, json("POST", { intent }));
+export const adminReject = (key: string) => admin<ReviewQuestion>(`/questions/${encodeURIComponent(key)}/reject`, json("POST"));
+export const adminMappings = () => admin<{ examples: IntentMapping[] }>("/examples");
+export const adminAddMapping = (text: string, intent: string) =>
+  admin<IntentMapping>("/examples", json("POST", { text, intent }));
+export const adminWithdrawMapping = (id: string) => admin<void>(`/examples/${encodeURIComponent(id)}`, { method: "DELETE" });

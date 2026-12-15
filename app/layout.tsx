@@ -12,7 +12,7 @@ const deva = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
-  title: "Nanded City AI — Property Customer Assistant",
+  title: "Nanded City  AI — Customer Assistant",
   description: "Multilingual AI assistant for property bookings, payment schedules and receipts (demo environment).",
   robots: { index: false, follow: false },
 };

@@ -1,7 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Copy, Info, Pencil, RotateCw, ShieldCheck, Sparkles, Square, Volume2, WifiOff } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Info,
+  Pencil,
+  RotateCw,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+  Volume2,
+  WifiOff,
+} from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { MessageText } from "@/components/chat/message-text";
@@ -209,12 +222,14 @@ export function MessageBubble({
   onEdit,
   busy = false,
   speech,
+  onRate,
 }: {
   message: ChatMessage;
   uiLanguage: LanguageCode;
   onAsk: (q: string) => void;
   onRetry: (m: ChatMessage) => void;
   onEdit: (m: ChatMessage, text: string) => Promise<boolean>;
+  onRate?: (m: ChatMessage, helpful: boolean) => void;
   busy?: boolean;
   speech?: SpeechControls;
 }) {
@@ -304,7 +319,28 @@ export function MessageBubble({
                       <Volume2 className="size-3.5" />
                     </ActionButton>
                   ))}
+                {onRate && message.serverId && (
+                  <>
+                    <ActionButton
+                      label={t.helpful}
+                      onClick={() => onRate(message, true)}
+                      active={message.feedback === "helpful"}
+                    >
+                      <ThumbsUp className={cn("size-3.5", message.feedback === "helpful" && "fill-current")} />
+                    </ActionButton>
+                    <ActionButton
+                      label={t.notHelpful}
+                      onClick={() => onRate(message, false)}
+                      active={message.feedback === "unhelpful"}
+                    >
+                      <ThumbsDown className={cn("size-3.5", message.feedback === "unhelpful" && "fill-current")} />
+                    </ActionButton>
+                  </>
+                )}
               </div>
+              {message.feedback === "unhelpful" && (
+                <span className="ml-1 text-[11px] text-subtle">{t.feedbackThanks}</span>
+              )}
             </div>
           </div>
         )}

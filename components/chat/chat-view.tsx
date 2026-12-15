@@ -49,6 +49,7 @@ export function ChatView({
                 onAsk={ask}
                 onRetry={chat.retry}
                 onEdit={chat.edit}
+                onRate={chat.rate}
                 busy={chat.loading}
                 speech={speech}
               />

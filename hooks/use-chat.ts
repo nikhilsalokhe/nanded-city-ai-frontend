@@ -10,6 +10,7 @@ import {
   getConversation,
   listConversations,
   sendChat,
+  sendFeedback,
 } from "@/services/api";
 import type {
   ChatMessage,
@@ -48,6 +49,7 @@ function fromStored(m: StoredMessage): ChatMessage {
     romanized: m.romanized,
     source: m.source ?? undefined,
     blocks: m.blocks,
+    feedback: m.feedback ?? null,
   };
 }
 
@@ -174,6 +176,22 @@ export function useChat() {
     [languageSetting, conversationLanguage, uiLanguage, refreshList, open],
   );
 
+  /** Mark an answer helpful / not helpful (shown at once; restored if the server refuses). */
+  const rate = useCallback(async (message: ChatMessage, helpful: boolean) => {
+    const cid = idRef.current;
+    if (!cid || !message.serverId) return;
+    const value = helpful ? "helpful" : "unhelpful";
+    const before = message.feedback ?? null;
+    const set = (feedback: ChatMessage["feedback"]) =>
+      setMessages((prev) => prev.map((m) => (m.id === message.id ? { ...m, feedback } : m)));
+    set(value);
+    try {
+      await sendFeedback(cid, message.serverId, helpful);
+    } catch {
+      set(before);
+    }
+  }, []);
+
   const retry = useCallback(
     (message: ChatMessage) => {
       if (!message.retryOf) return;
@@ -213,6 +231,7 @@ export function useChat() {
     loading,
     send,
     edit,
+    rate,
     retry,
     reset,
     open,

@@ -53,7 +53,7 @@ export function TopNav({
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/30 bg-gold/[0.08] px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#8a6a35]">
         <span className="size-1.5 rounded-full bg-gold" />
         <span className="hidden min-[400px]:inline">{t.demoEnv}</span>
-        <span className="min-[400px]:hidden">DEMO</span>
+        <span className="min-[400px]:hidden">{t.demoShort}</span>
       </span>
       )}
 
@@ -65,7 +65,7 @@ export function TopNav({
           <span className={cn("size-1.5 rounded-full", status.dot)} />
           {status.label}
         </span>
-        <LanguageSelector value={language} onChange={onLanguageChange} label={t.language} />
+        <LanguageSelector value={language} onChange={onLanguageChange} label={t.language} autoLabel={t.autoLanguage} autoHint={t.autoHint} />
       </div>
     </header>
   );
