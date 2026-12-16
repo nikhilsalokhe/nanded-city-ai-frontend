@@ -32,8 +32,8 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       />
       {!compact && (
         <div className="min-w-0 border-l border-line pl-2.5 leading-tight">
-          <div className="text-[15px] font-semibold tracking-tight text-ink">Nanded City AI</div>
-          <div className="whitespace-nowrap text-[10.5px] font-medium text-subtle">Property Customer Assistant</div>
+          <div className="text-[15px] font-semibold tracking-tight text-ink">Nanded City</div>
+          <div className="whitespace-nowrap text-[10.5px] font-medium text-subtle">AI Customer Assistant</div>
         </div>
       )}
     </div>

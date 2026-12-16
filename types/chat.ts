@@ -183,8 +183,9 @@ export interface HealthStatus {
 
 export interface PropertySelection {
   project: string;
-  building: string;
-  floor: string;
+  /** Omitted when signing in with project + typed unit number. */
+  building?: string;
+  floor?: string;
   unit: string;
 }
 

@@ -11,10 +11,7 @@ import { DICTS } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import {
   ApiError,
-  getBuildings,
-  getFloors,
   getProjects,
-  getUnits,
   resendOtp,
   verifyOtp,
   verifyProperty,
@@ -22,9 +19,6 @@ import {
 import type { LanguageSetting, OtpSent } from "@/types/chat";
 
 type Step = "property" | "otp";
-
-/** Placeholder in the floor list for units with no floor recorded (sent to the API as ""). */
-const NO_FLOOR_OPTION = "\u0000no-floor";
 
 function useOptions(load: (() => Promise<string[]>) | null, deps: unknown[]) {
   const [options, setOptions] = useState<string[]>([]);
@@ -138,9 +132,7 @@ export function LoginFlow() {
 
   const [step, setStep] = useState<Step>("property");
   const [project, setProject] = useState<string | null>(null);
-  const [building, setBuilding] = useState<string | null>(null);
-  const [floor, setFloor] = useState<string | null>(null);
-  const [unit, setUnit] = useState<string | null>(null);
+  const [unit, setUnit] = useState("");
   const [needsLast4, setNeedsLast4] = useState<string | null>(null);
   const [last4, setLast4] = useState("");
   const [otpInfo, setOtpInfo] = useState<OtpSent | null>(null);
@@ -150,34 +142,11 @@ export function LoginFlow() {
   const [error, setError] = useState<string | null>(params.get("expired") ? t.sessionExpired : null);
 
   const projects = useOptions(() => getProjects().then((r) => r.projects), []);
-  const buildings = useOptions(project ? () => getBuildings(project).then((r) => r.buildings) : null, [project]);
-  // Floors: some projects (e.g. RHYTHM row houses) record no floor at all — then the step is skipped and
-  // the units are listed with floor "". When a building has both, a "No floor" choice is offered.
-  const [noFloors, setNoFloors] = useState(false);
-  const floors = useOptions(
-    project && building
-      ? () =>
-          getFloors(project, building).then((r) => {
-            const none = r.floors.length === 0 && r.has_units_without_floor;
-            setNoFloors(none);
-            if (none) setFloor("");
-            return r.has_units_without_floor && r.floors.length ? [...r.floors, NO_FLOOR_OPTION] : r.floors;
-          })
-      : null,
-    [project, building],
-  );
-  const units = useOptions(
-    project && building && floor !== null ? () => getUnits(project, building, floor).then((r) => r.units) : null,
-    [project, building, floor],
-  );
 
-  // A single choice is selected automatically (e.g. one project).
+  // A single project is selected automatically.
   useEffect(() => {
     if (!project && projects.options.length === 1) setProject(projects.options[0]);
   }, [projects.options, project]);
-  useEffect(() => {
-    if (!building && buildings.options.length === 1) setBuilding(buildings.options[0]);
-  }, [buildings.options, building]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -192,11 +161,12 @@ export function LoginFlow() {
 
   const submitProperty = async (e: FormEvent) => {
     e.preventDefault();
-    if (!project || !building || floor === null || !unit || busy) return;
+    const unitNo = unit.trim();
+    if (!project || !unitNo || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const res = await verifyProperty({ project, building, floor, unit, ...(needsLast4 ? { mobile_last4: last4 } : {}) });
+      const res = await verifyProperty({ project, unit: unitNo, ...(needsLast4 ? { mobile_last4: last4 } : {}) });
       if (res.status === "needs_verification") {
         setNeedsLast4(res.message);
       } else {
@@ -247,13 +217,7 @@ export function LoginFlow() {
     }
   };
 
-  const resetSelection = (level: "project" | "building" | "floor" | "unit") => {
-    if (level === "project") setBuilding(null);
-    if (level === "project" || level === "building") {
-      setFloor(null);
-      setNoFloors(false);
-    }
-    if (level !== "unit") setUnit(null);
+  const resetSelection = () => {
     setNeedsLast4(null);
     setLast4("");
     setError(null);
@@ -292,47 +256,26 @@ export function LoginFlow() {
                 loading={projects.loading}
                 onChange={(v) => {
                   setProject(v);
-                  resetSelection("project");
+                  resetSelection();
                 }}
               />
-              <SearchableSelect
-                {...selectCommon}
-                label={t.selectBuilding}
-                value={building}
-                options={buildings.options}
-                loading={buildings.loading}
-                disabled={!project}
-                onChange={(v) => {
-                  setBuilding(v);
-                  resetSelection("building");
-                }}
-              />
-              <div className={cn("grid gap-3", noFloors ? "grid-cols-1" : "grid-cols-2")}>
-                {!noFloors && (
-                  <SearchableSelect
-                    {...selectCommon}
-                    label={t.selectFloor}
-                    value={floor === "" ? t.noFloor : floor}
-                    options={floors.options.map((o) => (o === NO_FLOOR_OPTION ? t.noFloor : o))}
-                    loading={floors.loading}
-                    disabled={!building}
-                    onChange={(v) => {
-                      setFloor(v === t.noFloor ? "" : v);
-                      resetSelection("floor");
-                    }}
-                  />
-                )}
-                <SearchableSelect
-                  {...selectCommon}
-                  label={t.selectUnit}
+              <div>
+                <label className="block text-[12px] font-medium text-ink/80" htmlFor="unit">
+                  {t.unitNumber}
+                </label>
+                <input
+                  id="unit"
                   value={unit}
-                  options={units.options}
-                  loading={units.loading}
-                  disabled={floor === null}
-                  onChange={(v) => {
-                    setUnit(v);
-                    resetSelection("unit");
+                  onChange={(e) => {
+                    setUnit(e.target.value.slice(0, 50));
+                    resetSelection();
                   }}
+                  placeholder={t.unitPlaceholder}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  disabled={!project}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[14px] text-ink shadow-xs outline-none transition placeholder:text-subtle/70 focus:border-brand/40 focus:ring-4 focus:ring-brand/[0.07] disabled:opacity-60"
                 />
               </div>
 
@@ -365,7 +308,7 @@ export function LoginFlow() {
 
               <button
                 type="submit"
-                disabled={!project || !building || floor === null || !unit || busy || (needsLast4 !== null && last4.length !== 4)}
+                disabled={!project || !unit.trim() || busy || (needsLast4 !== null && last4.length !== 4)}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[14px] font-medium text-ink shadow-[0_8px_18px_-10px_rgb(194_120_24/0.8)] transition hover:bg-brand-dark disabled:opacity-50"
               >
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <Building2 className="size-4" />}
