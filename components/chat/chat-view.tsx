@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { Composer } from "@/components/chat/composer";
 import { MessageBubble, TypingIndicator, type SpeechControls } from "@/components/chat/message-bubble";
+import { SuggestionChips } from "@/components/chat/suggestion-chips";
 import { Welcome } from "@/components/chat/welcome";
 import type { ChatController } from "@/hooks/use-chat";
 import { DICTS } from "@/lib/i18n";
@@ -92,6 +93,7 @@ export function ChatView({
             onVoiceModeChange={onVoiceModeChange}
             onListeningChange={onListeningChange}
           />
+          {!empty && <SuggestionChips t={t} lang={chat.uiLanguage} onAsk={ask} disabled={chat.loading} />}
           <p className="mt-2 text-center text-[11px] leading-snug text-subtle">{t.footer}</p>
         </div>
       </div>

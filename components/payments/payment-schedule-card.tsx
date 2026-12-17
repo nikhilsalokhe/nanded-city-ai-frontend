@@ -34,6 +34,39 @@ function KindPill({ entry, t }: { entry: ScheduleEntry; t: Dict }) {
   );
 }
 
+/** Amount, GST and amount + GST for installments, other charges and the whole schedule (Amount hidden on phones). */
+function ScheduleTotals({ data, t }: { data: PaymentSchedule; t: Dict }) {
+  const totals = data.totals;
+  if (!totals) return null;
+  const groups = [
+    { key: "installments", label: t.scheduleTotalsInstallments, v: totals.installments },
+    { key: "charges", label: t.scheduleTotalsCharges, v: totals.charges },
+    { key: "all", label: t.scheduleTotalsAll, v: totals.all },
+  ] as const;
+  return (
+    <table className="w-full border-b border-line text-[12px]">
+      <thead>
+        <tr className="text-left text-[10.5px] uppercase tracking-wide text-subtle">
+          <th className="px-4 py-2 font-medium" />
+          <th className="hidden px-2 py-2 text-right font-medium md:table-cell">{t.amount}</th>
+          <th className="px-2 py-2 text-right font-medium">{t.gst}</th>
+          <th className="px-4 py-2 text-right font-medium">{t.scheduleTotalsWithGst}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {groups.map(({ key, label, v }) => (
+          <tr key={key} className={cn("border-t border-line/70", key === "all" && "bg-page/70 font-semibold")}>
+            <td className="px-4 py-2 text-ink">{label}</td>
+            <td className="tabular hidden px-2 py-2 text-right text-ink md:table-cell">{v.amount_display}</td>
+            <td className="tabular px-2 py-2 text-right text-ink">{v.gst_display}</td>
+            <td className="tabular px-4 py-2 text-right text-ink">{v.total_display}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function PaymentScheduleCard({ data, t }: { data: PaymentSchedule; t: Dict }) {
   const [expanded, setExpanded] = useState(false);
   const rows = expanded ? data.entries : data.entries.slice(0, COLLAPSED);
@@ -46,6 +79,8 @@ export function PaymentScheduleCard({ data, t }: { data: PaymentSchedule; t: Dic
       meta={`${data.count} ${t.entries} · ${data.installment_count} ${t.installments} · ${data.charge_count} ${t.otherCharges}`}
       footer={!data.has_confirmed_due_dates ? <Notice text={t.dueNote} /> : undefined}
     >
+      <ScheduleTotals data={data} t={t} />
+
       {/* Desktop table */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-[12.5px]">

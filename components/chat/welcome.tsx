@@ -19,7 +19,7 @@ import { LogoMark } from "@/components/common/logo";
 import { SUGGESTIONS, greetingFor, type Dict, type Suggestion } from "@/lib/i18n";
 import type { LanguageCode } from "@/types/chat";
 
-const ICONS: Record<Suggestion["icon"], LucideIcon> = {
+export const SUGGESTION_ICONS: Record<Suggestion["icon"], LucideIcon> = {
   home: Home,
   wallet: Wallet,
   calendar: CalendarRange,
@@ -76,7 +76,7 @@ export function Welcome({
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {SUGGESTIONS.map((s, i) => {
-            const Icon = ICONS[s.icon];
+            const Icon = SUGGESTION_ICONS[s.icon];
             return (
               <motion.button
                 key={s.key}

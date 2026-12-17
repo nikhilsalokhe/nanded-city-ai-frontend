@@ -44,6 +44,15 @@ export interface PaymentSchedule {
   installment_count: number;
   charge_count: number;
   has_confirmed_due_dates: boolean;
+  totals?: Record<"installments" | "charges" | "all", ScheduleTotals>;
+}
+
+export interface ScheduleTotals {
+  amount_display: string;
+  gst: string;
+  gst_display: string;
+  total_display: string;
+  count: string;
 }
 
 export interface Receipt {
